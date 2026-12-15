@@ -1,6 +1,17 @@
 # Эксперимент H0, H1 и H2
 
-## Код
+## Проверка трёх прогонов SWE-bench Pro
+
+Из корня репозитория запустите `python3 verify_results.py`. Модуль [repeats.py](improved_v2/repeats.py) обрабатывает [360 итоговых запусков](../results/benchmarks/runs.csv) и сохраняет группировку повторов по задачам при расчёте интервалов. [Сводка и условия отбора](../results/benchmarks/) содержат результаты трёх прогонов.
+
+При наличии локальных архивов `swe-bench-test-1.tar.gz`, `swe-bench-test-2.tar.gz` и `vm-results.tar.gz` таблицу можно собрать заново.
+
+```sh
+python3 swe/improved_v2/export_repeats.py /path/to/test-archives-20261207 > runs.local.csv
+diff results/benchmarks/runs.csv runs.local.csv
+```
+
+## Поиск на SWE-bench Pro
 
 - [run.py](improved_v2/run.py) задаёт порядок поиска и проверки. [manifest.json](improved_v2/manifest.json) фиксирует задачи. [H1.yaml](improved_v2/H1.yaml) и [H2.yaml](improved_v2/H2.yaml) различаются флагом `improved_autosaddler_v2`.
 - [Патч AutoSaddler](improved_v2/autosaddler-v2-extension.patch) добавляет журнал и выборку прошлых попыток. [opencode_prompt_pack.py](experiments/autosaddler_reproduction/opencode_prompt_pack.py) передаёт записи оптимизатору и задаёт формат разбора.
@@ -25,9 +36,9 @@ PYTHONPATH="$PWD:$PWD/../third_party/AutoSaddler/src" python -m pytest -q experi
 
 Тесты используют небольшие локальные примеры и подменяют внешние службы. Они проверяют отбор кандидатов, передачу журнала, подсчёт токенов и восстановление оценки.
 
-## Повторный анализ
+## Дополнительные счётчики первого прогона SWE
 
-Для проверки опубликованных таблиц достаточно запустить `python3 verify_results.py` из корня репозитория. В [counts.csv](../results/improved_autosaddler_v2/counts.csv) для каждой задачи и версии есть балл, расход токенов и число вызовов модели. Столбцы `test_warnings` и `edit_errors` содержат число предупреждений о правке тестов и ошибок инструмента редактирования.
+В [counts.csv](../results/improved_autosaddler_v2/counts.csv) для каждой задачи и версии есть балл, расход токенов и число вызовов модели. Столбцы `test_warnings` и `edit_errors` содержат число предупреждений о правке тестов и ошибок инструмента редактирования.
 
 [export_counts.py](improved_v2/export_counts.py) заново строит таблицу при наличии локального архива. Он читает `step_finish` только в итоговых запусках, включает чтение и запись кэша во входные токены и сверяет суммы с `result.json`.
 
@@ -36,7 +47,7 @@ python3 swe/improved_v2/export_counts.py /path/to/improved_v2_campaign > counts.
 diff results/improved_autosaddler_v2/counts.csv counts.local.csv
 ```
 
-## Что требуется для повторного поиска
+## Что требуется для повторного поиска на SWE
 
 Полный запуск требует доступа к обеим моделям, Docker с поддержкой Linux AMD64, исходного OpenCode 1.19.5, SDK и образов для сборки и проверки. В Git нет бинарных файлов, сырых журналов и данных [SWE-bench Pro](https://huggingface.co/datasets/ScaleAI/SWE-bench_Pro). В [fullsource](fullsource/) хранятся идентификаторы образов и образец параметров машины.
 

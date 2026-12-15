@@ -1,0 +1,22 @@
+{
+  "schema_version": "swe-fullsource-host/v1",
+  "created_at_utc": "2026-11-08T16:22:16.610531+00:00",
+  "compiler_image_id": "sha256:c0e9d26f1c27e4a9ad7db77eaafa1f836af5cdbcaf0e6d13382f31c03818e7e5",
+  "compiler_docker_inspect_id": "sha256:c0e9d26f1c27e4a9ad7db77eaafa1f836af5cdbcaf0e6d13382f31c03818e7e5",
+  "compiler_config_id": "sha256:33039f1ca76a84416018561a962f3ce6964be3a75f9cee5a95af3662c806b1d8",
+  "python": {
+    "path": "/path/to/python",
+    "sha256": "1699bf8aa705a8bb71613bef5cdd7d7c8c9d9a188a841f41679aa9b5830b8f60"
+  },
+  "desktop_cli": {
+    "path": "/path/to/desktop_cli",
+    "sha256": "1e625ef38dac73baecdbd3d25e31eea3f6b9bae35aaac45fe720ac8ac1717422"
+  },
+  "sdk_manifest_sha256": "78207d6e062d324e2013ccaefbc04a09a43b7141933b4e19d5a24d1a235eb313",
+  "platform": "linux/amd64",
+  "model_calls": 0,
+  "original_h0_binary": {
+    "path": "/path/to/original_h0_binary",
+    "sha256": "5e6c151484f05f6602ab3a3885e3f129a8137524bb85dde510659bbf0bb05c88"
+  }
+}

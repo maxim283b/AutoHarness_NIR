@@ -122,6 +122,10 @@ def test_real_launch_requires_matching_prepared_images(tmp_path, monkeypatch):
 def test_docker_preflight_retry_never_repeats_a_started_trial(tmp_path, monkeypatch, trial_already_exists):
     import subprocess
     from experiments.autosaddler_reproduction import terminal_adapter as adapter
+    monkeypatch.setattr(adapter, "ROOT", tmp_path)
+    task = tmp_path / "third_party/terminal-bench-2/log-summary-date-ranges"
+    task.mkdir(parents=True)
+    (task / "task.toml").write_text("[agent]\ntimeout_sec = 30\n")
     artifacts = tmp_path / "harbor"
     if trial_already_exists:
         (artifacts / "trial").mkdir(parents=True)

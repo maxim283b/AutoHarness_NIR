@@ -196,16 +196,18 @@ def build_scenario(*, settings, base_dir, run_dir, store, ledger):
         per_benchmark = int(settings.get("batch_per_benchmark", 1))
         phase_iterations = int(settings.get("capability_phase_epochs", 1)) * max(math.ceil(sum(c.payload["benchmark"] == b for c in train) / per_benchmark) for b in benchmarks)
     prompt_class = OpenCodePromptPack
+    prompt_kwargs = {}
     if settings.get("opencode_prompt_version") == 1:
         from .opencode_prompt_pack import NativeOpenCodePromptPack
+
         prompt_class = NativeOpenCodePromptPack
-    prompt_kwargs = {}
-    if prompt_class is NativeOpenCodePromptPack and settings.get("optimizer_model_name"):
-        prompt_kwargs["optimizer_model"] = settings["optimizer_model_name"]
-    if settings.get("improved_autosaddler_v2"):
-        if prompt_class is not NativeOpenCodePromptPack:
-            raise ValueError("Improved AutoSaddler V2 requires the native full-source prompt pack")
-        prompt_kwargs["adaptive_reflection_memory"] = True
+        if settings.get("optimizer_model_name"):
+            prompt_kwargs["optimizer_model"] = settings["optimizer_model_name"]
+        if settings.get("improved_autosaddler_v2"):
+            prompt_kwargs["adaptive_reflection_memory"] = True
+    elif settings.get("improved_autosaddler_v2"):
+        raise ValueError("Improved AutoSaddler V2 requires the native full-source prompt pack")
+
     return ScenarioComponents(name="shared_opencode", version="0.1.0", harness_space=space, evaluator=JointEvaluator(space, store, settings),
         evidence_builder=MetaAREEvidenceBuilder(store=store),
         prompt_pack=prompt_class(store=store, writable_paths=WRITABLE, capability_phase_iterations=phase_iterations, **prompt_kwargs),

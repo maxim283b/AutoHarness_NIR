@@ -69,7 +69,11 @@ def test_optimizer_timeout_exports_before_closing_container(tmp_path,monkeypatch
         def prompt(self,*args,**kwargs):raise TimeoutError('fixture timeout')
     monkeypatch.setattr(optimizer,'ACPClient',Client)
     monkeypatch.setattr(optimizer,'export_session',lambda *args:actions.append('export'))
-    monkeypatch.setattr(optimizer.subprocess,'run',lambda *args,**kwargs:actions.append('remove'))
+    Client.process = None
+    monkeypatch.setenv("AUTOHARNESS_DOCKER_NETWORK", "fixture")
+    monkeypatch.setattr(optimizer, "prepare_sdk_mounts", lambda *args: [])
+    monkeypatch.setattr(optimizer, "register_native_process", lambda *args: None)
+    monkeypatch.setattr(optimizer, "cleanup_container", lambda record: actions.append("remove"))
     session=SimpleNamespace(workspace=tmp_path,trace_dir=tmp_path/'trace',task_prompt='fixture')
     with pytest.raises(TimeoutError,match='fixture timeout'):
         optimizer.Transport('opencode-go/kimi-k2.7-code')._run(session,1)

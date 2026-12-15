@@ -36,7 +36,7 @@ class FaultProvider(SmokeProvider):
 
 
 @pytest.mark.parametrize('kind',['evolve','diagnose_patch','reflect'])
-def test_technical_stage_cannot_be_skipped(tmp_path,kind):
+def test_technical_stage_cannot_be_skipped(tmp_path,kind,smoke_seed):
     r=runtime(tmp_path);r.engine.provider=FaultProvider(kind)
     with pytest.raises(IncompleteOptimizationStage): r.engine.run()
     events=r.store.events()
@@ -46,7 +46,7 @@ def test_technical_stage_cannot_be_skipped(tmp_path,kind):
 
 
 @pytest.mark.parametrize('kind',['evolve','diagnose_patch','reflect'])
-def test_transient_fault_recovers_all_required_stages(tmp_path,kind):
+def test_transient_fault_recovers_all_required_stages(tmp_path,kind,smoke_seed):
     r=runtime(tmp_path);r.engine.provider=FaultProvider(kind,once=True);r.engine.session_retries=1
     result=r.engine.run()
     assert result.iterations==2

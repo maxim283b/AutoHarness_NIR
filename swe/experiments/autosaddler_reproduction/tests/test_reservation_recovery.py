@@ -65,10 +65,12 @@ def test_evaluation_only_uses_frozen_selection_and_fresh_equal_test_cases(tmp_pa
     def run_case(case,candidate,path,settings,run_id,role):
         path.mkdir(parents=True,exist_ok=True)
         calls.append((candidate,case.case_id,run_id,role))
-        return {'score':1,'benchmark':'terminal_bench_2','model':settings['target_model']}
+        return {'score':1,'valid_evaluation':True,'benchmark':'terminal_bench_2','model':settings['target_model']}
     monkeypatch.setattr(runner,'run_case',run_case)
     table=runner.evaluate_final(runtime,repetitions=1,n_test=5,selection_runtime=source)
-    assert len(calls)==10 and made==['seed','selected']
+    assert len(calls) == 10
+    assert made == ['seed'] * 5 + ['selected'] * 5
+    assert made == [call[0] for call in calls]
     assert {c[1] for c in calls[:5]}=={c[1] for c in calls[5:]}
     assert all(c[2]=='new-evaluation' for c in calls)
     assert table[0]['optimization_run_id']=='source'

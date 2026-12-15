@@ -39,7 +39,16 @@ def test_official_score_handles_absent_names_and_task_compilation_failure():
         score_official_output(row,{'tests':[{'name':'required','status':'PASSED'},{'name':'required','status':'FAILED'}]})
 
 
-def test_actual_optimizer_child_is_stopped_and_reaped_on_cancellation(tmp_path):
+def test_actual_optimizer_child_is_stopped_and_reaped_on_cancellation(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from experiments.autosaddler_reproduction import gaia_owned_resources
+
+    # The real Python worker has no Docker resources. Isolate the daemon lookup.
+    def empty_inventory(command, **kwargs):
+        assert command[:2] == ["docker", "ps"]
+        return subprocess.CompletedProcess(command, 0, stdout=b"")
+
+    monkeypatch.setattr(gaia_owned_resources, "subprocess", SimpleNamespace(run=empty_inventory))
     cancelled=threading.Event()
     timer=threading.Timer(.2,cancelled.set);timer.start()
     try:

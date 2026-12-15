@@ -245,7 +245,7 @@ def test_terminal_draft_cannot_start_model_work():
         doctor.check_real_configuration(SimpleNamespace(config=config))
 
 
-def test_terminal_engine_and_final_resume_without_model_calls(tmp_path, monkeypatch):
+def test_terminal_engine_and_final_resume_without_model_calls(tmp_path, monkeypatch, smoke_seed):
     import yaml
     from experiments.autosaddler_reproduction.engine import build
     from experiments.autosaddler_reproduction import runner
@@ -298,7 +298,7 @@ def test_test_tasks_cannot_enter_search(tmp_path):
         run_case(case, tmp_path, tmp_path, {}, "run", "target_search")
 
 
-def test_candidate_identity_changes_with_content(tmp_path):
+def test_candidate_identity_changes_with_content(tmp_path, candidate_source):
     p = tmp_path / "instructions.md"
     p.write_text("before")
     before = candidate_hash(tmp_path)
@@ -306,7 +306,7 @@ def test_candidate_identity_changes_with_content(tmp_path):
     assert candidate_hash(tmp_path) != before
 
 
-def test_candidate_hash_tracks_tools_but_excludes_runtime_dependencies(tmp_path):
+def test_candidate_hash_tracks_tools_but_excludes_runtime_dependencies(tmp_path, candidate_source):
     (tmp_path / "instructions.md").write_text("fixed")
     before = candidate_hash(tmp_path)
     cache = tmp_path / ".opencode/node_modules/provider"

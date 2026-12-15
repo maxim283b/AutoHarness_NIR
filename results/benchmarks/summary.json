@@ -1,0 +1,136 @@
+{
+  "swe_bench_pro": {
+    "H0": {
+      "solved": [
+        16,
+        18,
+        18
+      ],
+      "total_solved": 52,
+      "solved_every_time": 12,
+      "usage": {
+        "runs": 120,
+        "solved": 52,
+        "calls": 6094,
+        "input_tokens": 100145032,
+        "output_tokens": 2265064,
+        "total_tokens": 102410096
+      }
+    },
+    "H1": {
+      "solved": [
+        15,
+        22,
+        20
+      ],
+      "total_solved": 57,
+      "solved_every_time": 12,
+      "usage": {
+        "runs": 120,
+        "solved": 57,
+        "calls": 5872,
+        "input_tokens": 96994040,
+        "output_tokens": 2162807,
+        "total_tokens": 99156847
+      }
+    },
+    "H2": {
+      "solved": [
+        19,
+        17,
+        19
+      ],
+      "total_solved": 55,
+      "solved_every_time": 13,
+      "usage": {
+        "runs": 120,
+        "solved": 55,
+        "calls": 5958,
+        "input_tokens": 97394272,
+        "output_tokens": 2293338,
+        "total_tokens": 99687610
+      }
+    },
+    "H1-H0": {
+      "wins": 12,
+      "losses": 7,
+      "delta_pp": 4.17,
+      "ci95_pp": [
+        -1.67,
+        10.0
+      ]
+    },
+    "H2-H0": {
+      "wins": 13,
+      "losses": 10,
+      "delta_pp": 2.5,
+      "ci95_pp": [
+        -4.17,
+        9.17
+      ]
+    },
+    "H2-H1": {
+      "wins": 10,
+      "losses": 12,
+      "delta_pp": -1.67,
+      "ci95_pp": [
+        -8.33,
+        5.0
+      ]
+    },
+    "events": {
+      "restored": {
+        "occurrences": 306,
+        "runs": 101,
+        "runs_by_repeat": [
+          36,
+          35,
+          30
+        ],
+        "tasks": 38,
+        "solved": 42,
+        "wins": 11,
+        "losses": 7
+      },
+      "warnings": {
+        "occurrences": 250,
+        "runs": 65,
+        "runs_by_repeat": [
+          27,
+          20,
+          18
+        ],
+        "tasks": 29,
+        "solved": 27,
+        "wins": 8,
+        "losses": 3
+      },
+      "reminders": {
+        "occurrences": 15,
+        "runs": 11,
+        "runs_by_repeat": [
+          3,
+          4,
+          4
+        ],
+        "tasks": 9,
+        "solved": 4,
+        "wins": 0,
+        "losses": 2
+      },
+      "either": {
+        "occurrences": 265,
+        "runs": 70,
+        "runs_by_repeat": [
+          28,
+          22,
+          20
+        ],
+        "tasks": 30,
+        "solved": 29,
+        "wins": 8,
+        "losses": 5
+      }
+    }
+  }
+}

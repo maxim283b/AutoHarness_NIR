@@ -1,4 +1,4 @@
-"""Recompute the published SWE-bench Pro results without model or network access."""
+"""Recompute the published benchmark results without model or network access."""
 
 import csv
 import json
@@ -7,9 +7,11 @@ from pathlib import Path
 
 from swe.improved_v2.export_counts import LABELS
 from swe.improved_v2.paired import compare
+from swe.improved_v2.repeats import VARIANTS, analyze, summarize_events
 
 ROOT = Path(__file__).resolve().parent
 RESULTS = ROOT / "results/improved_autosaddler_v2"
+FULL = ROOT / "results/benchmarks"
 SPEC = ROOT / "swe/improved_v2"
 
 
@@ -67,7 +69,7 @@ def summarize(rows, counts, tasks):
     }
 
 
-def verify():
+def verify_first_run():
     plan = read_json(RESULTS / "plan.json")
     tasks = plan["test"]
     check_split(read_json(SPEC / "manifest.json"), tasks)
@@ -87,29 +89,36 @@ def verify():
         if value != saved[key]:
             raise ValueError(f"Published analysis differs at {key}")
 
-    for label in LABELS:
-        print(
-            f"{label}: {report['scores'][label]}/{len(tasks)}, "
-            f"{report['pass_at_1'][label]:.1%}, {report['usage'][label]['total_tokens']} tokens"
-        )
-    for name, stats in report["paired"].items():
-        print(
-            f"{name}: {stats['delta_pp']:+.1f} pp, 95% CI {stats['bootstrap_95_pp']}, "
-            f"p={stats['mcnemar_exact_two_sided_p']:.4f}"
-        )
-    for project in sorted({task.split("__")[0] for task in tasks}):
-        subset = [row for row in rows if row["task_id"].startswith(project + "__")]
-        print(
-            project.removeprefix("instance_"),
-            *(f"{sum(int(r[k]) for r in subset)}/{len(subset)}" for k in LABELS),
-        )
-    warnings = [int(r["test_warnings"]) for r in counts if r["label"] == "H2_alternative"]
-    print(
-        "H2 tasks with warnings:",
-        sum(x > 0 for x in warnings),
-        "repeated:",
-        sum(x > 1 for x in warnings),
-    )
+
+def full_report():
+    swe = read_json(RESULTS / "plan.json")
+    ids = swe["candidate_ids"]
+    rows = read_csv(FULL / "runs.csv")
+    if any(r["benchmark"] != "swe_bench_pro" for r in rows):
+        raise ValueError("Unexpected benchmark")
+    scores = analyze(rows, swe["test"], {**ids, "H2": ids["H2_alternative"]})
+    scores["events"] = summarize_events(rows, read_csv(FULL / "events.csv"))
+    return {"swe_bench_pro": scores}
+
+
+def verify():
+    verify_first_run()
+    report = full_report()
+    if report != read_json(FULL / "summary.json"):
+        raise ValueError("Published three-repeat results differ")
+    for name, stats in report.items():
+        print(name)
+        for h in VARIANTS:
+            result = stats[h]
+            usage = result["usage"]
+            print(
+                f"{h}: {result['solved']} = {result['total_solved']}/120, "
+                f"{usage['total_tokens']} tokens in {usage['runs']} matched runs"
+            )
+        for event, counts in stats["events"].items():
+            print(f"{event}: {counts}")
+        for pair in ("H1-H0", "H2-H0", "H2-H1"):
+            print(f"{pair}: {stats[pair]}")
 
 
 if __name__ == "__main__":
